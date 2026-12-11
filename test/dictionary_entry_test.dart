@@ -52,9 +52,9 @@ void main() {
     ).readAsBytesSync();
     final parsed = parseWordsParquetSync(bytes);
 
-    // Dataset evolved 1623 -> 4974 rows; etam renamed to kita. Accept >=.
+    // Dataset evolved 1623 -> 4974 -> 5539 rows (Kutai2Indo pipeline). Accept >=.
     expect(parsed.entries.length, greaterThanOrEqualTo(1600));
-    // etam was in old 1623 dataset; new 4974 dataset uses 'kita' as id for that concept
+    // etam was in old 1623 dataset; current dataset uses 'kita' as id for that concept
     expect(
       parsed.entriesById.containsKey('etam') ||
           parsed.entriesById.containsKey('kita'),
