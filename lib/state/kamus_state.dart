@@ -1,13 +1,8 @@
 import 'dart:async' as async;
 import 'dart:collection';
-import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart';
-// import 'package:image/image.dart' removed — image_picker already returns resized JPEG,
-// so heavy native lib 'image' (1.2MB+ .so) was dead code causing 4MB+ binary bloat.
-// Profile image now uses Dart-side JPEG passthrough with SharedPreferences size check.
 
 import '../data/models/category_item.dart';
 import '../data/models/dictionary_entry.dart';
@@ -15,16 +10,11 @@ import '../data/models/word_suggestion.dart';
 import '../data/services/dictionary_repository.dart';
 import '../data/services/preferences_service.dart';
 
-enum DictionarySortOrder {
-  relevance,
-  alphabeticalAsc,
-  alphabeticalDesc,
-}
+enum DictionarySortOrder { relevance, alphabeticalAsc, alphabeticalDesc }
 
 class KamusState extends ChangeNotifier {
-  KamusState({
-    DictionaryRepository repository = const DictionaryRepository(),
-  }) : _repository = repository;
+  KamusState({DictionaryRepository repository = const DictionaryRepository()})
+    : _repository = repository;
 
   final DictionaryRepository _repository;
   final math.Random _random = math.Random();
@@ -40,10 +30,6 @@ class KamusState extends ChangeNotifier {
 
   final ValueNotifier<bool> darkModeNotifier = ValueNotifier<bool>(false);
   bool get isDarkMode => darkModeNotifier.value;
-  String displayName = 'Penutur Kutai';
-  String? profileImageBase64;
-  MemoryImage? _profileImageProvider;
-  MemoryImage? get profileImageProvider => _profileImageProvider;
 
   String? customWordsName;
   String? customCategoriesName;
@@ -75,7 +61,8 @@ class KamusState extends ChangeNotifier {
   final ValueNotifier<List<String>> recentSearchIdsNotifier =
       ValueNotifier<List<String>>(<String>[]);
 
-  // Memoized derived lists
+  // Memoized derived lists. Invariant: _cachedX is valid only when
+  // _xVersion == _xMut; any mutation must go through _bumpX() (or _applyWords/load).
   List<DictionaryEntry>? _cachedFavorites;
   List<DictionaryEntry>? _cachedHistory;
   List<DictionaryEntry>? _cachedRecent;
@@ -135,19 +122,6 @@ class KamusState extends ChangeNotifier {
 
   PreferencesService? _prefs;
 
-  void _updateProfileImageCache(String? rawBase64) {
-    profileImageBase64 = rawBase64;
-    if (rawBase64 == null || rawBase64.isEmpty) {
-      _profileImageProvider = null;
-      return;
-    }
-    try {
-      _profileImageProvider = MemoryImage(base64Decode(rawBase64));
-    } catch (_) {
-      _profileImageProvider = null;
-    }
-  }
-
   void _applyWords(ParsedWordsData words) {
     entries = words.entries;
     availableLetters = words.availableLetters;
@@ -173,12 +147,16 @@ class KamusState extends ChangeNotifier {
       if (entry.example.trim().isNotEmpty) {
         withExamples.add(entry);
       }
-      byCategory.putIfAbsent(entry.categoryId, () => <DictionaryEntry>[]).add(entry);
+      byCategory
+          .putIfAbsent(entry.categoryId, () => <DictionaryEntry>[])
+          .add(entry);
     }
     _indexById = Map<String, int>.unmodifiable(indexMap);
     _entriesWithExamples = List<DictionaryEntry>.unmodifiable(withExamples);
     _entriesByCategory = Map<String, List<DictionaryEntry>>.unmodifiable(
-      byCategory.map((k, v) => MapEntry(k, List<DictionaryEntry>.unmodifiable(v))),
+      byCategory.map(
+        (k, v) => MapEntry(k, List<DictionaryEntry>.unmodifiable(v)),
+      ),
     );
     _prefersCache.clear();
     _filterCache.clear();
@@ -191,14 +169,20 @@ class KamusState extends ChangeNotifier {
 
   void _applyCategories(ParsedCategoriesData data) {
     categories = List<CategoryItem>.unmodifiable(data.categories);
-    _categoriesById = Map<String, CategoryItem>.unmodifiable(data.categoriesById);
+    _categoriesById = Map<String, CategoryItem>.unmodifiable(
+      data.categoriesById,
+    );
     if (_filterCache.isNotEmpty) _filterCache.clear();
     _dataVersion++;
   }
 
+  // Reentrancy guard: only one data op (load/hotswap/reset) at a time.
+  // Nested calls throw StateError — do not call this from within an action.
   Future<T> _runDataOperation<T>(Future<T> Function() action) async {
     if (_isUpdatingData) {
-      throw StateError('Operasi pembaruan data sedang berjalan. Tunggu sebentar.');
+      throw StateError(
+        'Operasi pembaruan data sedang berjalan. Tunggu sebentar.',
+      );
     }
     _isUpdatingData = true;
     notifyListeners();
@@ -214,14 +198,14 @@ class KamusState extends ChangeNotifier {
     await _runDataOperation(() async {
       _prefs = await PreferencesService.init();
       darkModeNotifier.value = _prefs!.isDarkMode;
-      displayName = _prefs!.displayName;
-      _updateProfileImageCache(_prefs!.profileImageBase64);
       favoriteIds = _prefs!.favoriteIds.toSet();
       historyIds = List<String>.from(_prefs!.historyIds);
       recentSearchIds = List<String>.from(_prefs!.recentSearchIds);
       favoriteIdsNotifier.value = Set<String>.unmodifiable(favoriteIds);
       historyIdsNotifier.value = List<String>.unmodifiable(historyIds);
-      recentSearchIdsNotifier.value = List<String>.unmodifiable(recentSearchIds);
+      recentSearchIdsNotifier.value = List<String>.unmodifiable(
+        recentSearchIds,
+      );
       suggestions = _prefs!.wordSuggestions;
 
       final customWords = _prefs!.customWordsParquet;
@@ -236,8 +220,9 @@ class KamusState extends ChangeNotifier {
         hasCustomWords = customWords != null;
         hasCustomCategories = customCategories != null;
         customWordsName = hasCustomWords ? _prefs!.customWordsName : null;
-        customCategoriesName =
-            hasCustomCategories ? _prefs!.customCategoriesName : null;
+        customCategoriesName = hasCustomCategories
+            ? _prefs!.customCategoriesName
+            : null;
       } catch (_) {
         // Fall back to bundled assets if persisted custom Parquet data is invalid.
         await _prefs!.clearCustomData();
@@ -253,6 +238,8 @@ class KamusState extends ChangeNotifier {
     });
   }
 
+  // Hotswap order: parse -> persist -> apply. Reordering breaks atomicity
+  // (a failed parse must leave current data and prefs untouched).
   Future<void> hotswapWordsParquet(Uint8List bytes, {String? fileName}) async {
     await _runDataOperation(() async {
       final parsed = await _repository.parseWords(bytes);
@@ -263,7 +250,11 @@ class KamusState extends ChangeNotifier {
     });
   }
 
-  Future<void> hotswapCategoriesParquet(Uint8List bytes, {String? fileName}) async {
+  // Same parse -> persist -> apply ordering as hotswapWordsParquet.
+  Future<void> hotswapCategoriesParquet(
+    Uint8List bytes, {
+    String? fileName,
+  }) async {
     await _runDataOperation(() async {
       final parsed = await _repository.parseCategories(bytes);
       await _prefs?.setCustomCategoriesParquet(bytes, fileName: fileName);
@@ -299,7 +290,9 @@ class KamusState extends ChangeNotifier {
     final date = now ?? DateTime.now();
     final daySeed = date.year * 10000 + date.month * 100 + date.day;
     if (_cachedWotd != null && _cachedWotdDay == daySeed) return _cachedWotd;
-    final pool = _entriesWithExamples.isNotEmpty ? _entriesWithExamples : entries;
+    final pool = _entriesWithExamples.isNotEmpty
+        ? _entriesWithExamples
+        : entries;
     if (pool.isEmpty) return null;
     final index = ((daySeed * 2654435761) & 0x7fffffff) % pool.length;
     _cachedWotd = pool[index];
@@ -308,7 +301,9 @@ class KamusState extends ChangeNotifier {
   }
 
   DictionaryEntry? randomEntry({String? excludeId}) {
-    final pool = _entriesWithExamples.isNotEmpty ? _entriesWithExamples : entries;
+    final pool = _entriesWithExamples.isNotEmpty
+        ? _entriesWithExamples
+        : entries;
     if (pool.isEmpty) return null;
     if (pool.length == 1) return pool.first;
     for (var attempt = 0; attempt < 6; attempt++) {
@@ -375,14 +370,21 @@ class KamusState extends ChangeNotifier {
 
     // Fast cache hit.
     final cacheKey = _FilterKey(
-      normalizedQuery, categoryId ?? '', letter ?? '',
-      normalizedPos ?? '', indonesianFirst, sortOrder,
+      normalizedQuery,
+      categoryId ?? '',
+      letter ?? '',
+      normalizedPos ?? '',
+      indonesianFirst,
+      sortOrder,
     );
     final cached = _filterCache[cacheKey];
     if (cached != null) return cached;
 
     final tokens = hasQuery
-        ? normalizedQuery.split(_ws).where((t) => t.isNotEmpty).toList(growable: false)
+        ? normalizedQuery
+              .split(_ws)
+              .where((t) => t.isNotEmpty)
+              .toList(growable: false)
         : const <String>[];
 
     final matchedIndices = <int>[];
@@ -406,7 +408,9 @@ class KamusState extends ChangeNotifier {
         if (hasQuery) {
           final haystack = _searchHaystacks[i];
           if (!haystack.contains(normalizedQuery)) {
-            if (tokens.length <= 1 || !tokens.every(haystack.contains)) continue;
+            if (tokens.length <= 1 || !tokens.every(haystack.contains)) {
+              continue;
+            }
           }
         }
         matchedIndices.add(i);
@@ -464,7 +468,9 @@ class KamusState extends ChangeNotifier {
         order.sort((a, b) {
           final sa = scoreList[a], sb = scoreList[b];
           if (sa != sb) return sa - sb;
-          return _wordsLower[matchedIndices[a]].compareTo(_wordsLower[matchedIndices[b]]);
+          return _wordsLower[matchedIndices[a]].compareTo(
+            _wordsLower[matchedIndices[b]],
+          );
         });
         final sorted = List<int>.filled(matchedIndices.length, 0);
         for (var i = 0; i < order.length; i++) {
@@ -476,9 +482,9 @@ class KamusState extends ChangeNotifier {
       }
     }
 
-    final result = List<DictionaryEntry>.unmodifiable(
-      [for (final idx in matchedIndices) entries[idx]],
-    );
+    final result = List<DictionaryEntry>.unmodifiable([
+      for (final idx in matchedIndices) entries[idx],
+    ]);
     // Bounded LRU eviction.
     if (_filterCache.length >= _filterCacheMax) {
       _filterCache.remove(_filterCache.keys.first);
@@ -589,39 +595,6 @@ class KamusState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setDisplayName(String value) async {
-    final next = value.trim();
-    displayName = next.isEmpty ? 'Penutur Kutai' : next;
-    await _prefs?.setDisplayName(displayName);
-    notifyListeners();
-  }
-
-  Future<void> setProfileImage(Uint8List bytes) async {
-    // image_picker already resizes to 1024px @ 88% JPEG — no need for image package.
-    // Just validate it's decodable by checking first few bytes (JPEG magic).
-    // This avoids pulling in package:image's native lib (saves ~2.5MB from APK).
-    if (bytes.length < 100) {
-      throw const FormatException('File gambar tidak valid.');
-    }
-    // Enforce 800KB cap before base64 (base64 inflates 33%). Prevents SP overflow.
-    if (bytes.length > 800 * 1024) {
-      throw StateError('Foto terlalu besar. Maksimal 800KB, gunakan foto lebih kecil.');
-    }
-    final nextBase64 = base64Encode(bytes);
-    final saved = await _prefs?.setProfileImageBase64(nextBase64);
-    if (saved == false) {
-      throw StateError('Penyimpanan foto penuh. Coba gunakan foto yang lebih kecil.');
-    }
-    _updateProfileImageCache(nextBase64);
-    notifyListeners();
-  }
-
-  Future<void> removeProfileImage() async {
-    _updateProfileImageCache(null);
-    await _prefs?.removeProfileImageBase64();
-    notifyListeners();
-  }
-
   Future<void> recordOpen(String id) async {
     if (!_indexById.containsKey(id)) return;
     if (historyIds.isNotEmpty && historyIds.first == id) return;
@@ -649,7 +622,10 @@ class KamusState extends ChangeNotifier {
     if (exactIdx != null) {
       match = entries[exactIdx];
     } else {
-      match = filterEntries(query: normalized, indonesianFirst: true).firstOrNull;
+      match = filterEntries(
+        query: normalized,
+        indonesianFirst: true,
+      ).firstOrNull;
     }
     if (match == null) return;
     final id = match.id;
@@ -720,24 +696,6 @@ class KamusState extends ChangeNotifier {
     notifyListeners();
   }
 
-  String exportUserArchiveJson() {
-    final payload = {
-      'aplikasi': 'Kamus Bahasa Kutai',
-      'dieksporPada': DateTime.now().toIso8601String(),
-      'favorit': favorites
-          .map((e) => {
-                'id': e.id,
-                'kata': e.word,
-                'arti': e.meaning,
-                'kategori': categoryById(e.categoryId)?.name ?? e.categoryId,
-              })
-          .toList(growable: false),
-      'usulanKosakata':
-          parsedSuggestions.map((s) => s.toJson()).toList(growable: false),
-    };
-    return const JsonEncoder.withIndent('  ').convert(payload);
-  }
-
   @override
   void dispose() {
     darkModeNotifier.dispose();
@@ -750,15 +708,26 @@ class KamusState extends ChangeNotifier {
 
 @immutable
 class _FilterKey {
-  const _FilterKey(this.q, this.cat, this.letter, this.pos, this.idFirst, this.order);
+  const _FilterKey(
+    this.q,
+    this.cat,
+    this.letter,
+    this.pos,
+    this.idFirst,
+    this.order,
+  );
   final String q, cat, letter, pos;
   final bool idFirst;
   final DictionarySortOrder order;
   @override
   bool operator ==(Object other) =>
       other is _FilterKey &&
-      q == other.q && cat == other.cat && letter == other.letter &&
-      pos == other.pos && idFirst == other.idFirst && order == other.order;
+      q == other.q &&
+      cat == other.cat &&
+      letter == other.letter &&
+      pos == other.pos &&
+      idFirst == other.idFirst &&
+      order == other.order;
   @override
   int get hashCode => Object.hash(q, cat, letter, pos, idFirst, order);
 }

@@ -52,7 +52,9 @@ class _StudyScreenState extends State<StudyScreen> {
       }
     } else if (_selectedSource.startsWith('cat_')) {
       final catId = _selectedSource.substring(4);
-      sourceEntries = List<DictionaryEntry>.from(widget.state.entriesForCategory(catId));
+      sourceEntries = List<DictionaryEntry>.from(
+        widget.state.entriesForCategory(catId),
+      );
       if (sourceEntries.length > 10) {
         sourceEntries = sourceEntries.sublist(0, 10);
       }
@@ -108,9 +110,7 @@ class _StudyScreenState extends State<StudyScreen> {
     final favorites = widget.state.favorites;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Latih kosakata'),
-      ),
+      appBar: AppBar(title: const Text('Latih kosakata')),
       body: ResponsiveContent(
         maxWidth: 760,
         child: ListView(
@@ -170,11 +170,19 @@ class _StudyScreenState extends State<StudyScreen> {
               segments: const [
                 ButtonSegment<bool>(
                   value: false,
-                  label: Text('Kutai ke ID', maxLines: 1, overflow: TextOverflow.ellipsis),
+                  label: Text(
+                    'Kutai ke ID',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 ButtonSegment<bool>(
                   value: true,
-                  label: Text('ID ke Kutai', maxLines: 1, overflow: TextOverflow.ellipsis),
+                  label: Text(
+                    'ID ke Kutai',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
               selected: {_directionToIndonesian},
@@ -188,34 +196,41 @@ class _StudyScreenState extends State<StudyScreen> {
             Text(
               'Sisa ${_queue.length} kartu · Sudah ingat $_masteredCount dari $_totalInitial',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: colors.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 12),
             if (_queue.isEmpty && _totalInitial == 0)
               const EmptyState(
                 title: 'Belum ada kartu latihan',
-                message: 'Pilih sumber kosakata lain atau simpan kata ke favorit terlebih dahulu.',
+                message:
+                    'Pilih sumber kosakata lain atau simpan kata ke favorit terlebih dahulu.',
                 icon: Icons.style_outlined,
               )
             else if (_queue.isEmpty && _totalInitial > 0)
               Card(
                 elevation: 0,
                 color: colors.surfaceContainerLow,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.all(28),
                   child: Column(
                     children: [
-                      Icon(Icons.celebration_rounded, size: 48, color: colors.primary),
+                      Icon(
+                        Icons.celebration_rounded,
+                        size: 48,
+                        color: colors.primary,
+                      ),
                       const SizedBox(height: 12),
                       Text(
                         'Sesi latihan selesai',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: colors.primary,
-                            ),
+                          fontWeight: FontWeight.w700,
+                          color: colors.primary,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -239,108 +254,111 @@ class _StudyScreenState extends State<StudyScreen> {
                 color: colors.surfaceContainerLowest,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
-                  side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.5)),
+                  side: BorderSide(
+                    color: colors.outlineVariant.withValues(alpha: 0.5),
+                  ),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: _toggleReveal,
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: [
-                            if (_queue.first.categoryId.isNotEmpty)
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: colors.secondaryContainer,
-                                  borderRadius: BorderRadius.circular(20),
+                  child: Semantics(
+                    button: true,
+                    label: _revealed
+                        ? 'Sembunyikan jawaban'
+                        : 'Tampilkan jawaban',
+                    onTap: _toggleReveal,
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              if (_queue.first.categoryId.isNotEmpty)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: colors.secondaryContainer,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    widget.state
+                                            .categoryById(
+                                              _queue.first.categoryId,
+                                            )
+                                            ?.name ??
+                                        'Rumpun',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          color: colors.onSecondaryContainer,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                  ),
                                 ),
-                                child: Text(
-                                  widget.state.categoryById(_queue.first.categoryId)?.name ?? 'Rumpun',
-                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                        color: colors.onSecondaryContainer,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                              if (_queue.first.dialect.trim().isNotEmpty)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: colors.tertiaryContainer,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    _queue.first.dialect,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          color: colors.onTertiaryContainer,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                  ),
                                 ),
-                              ),
-                            if (_queue.first.dialect.trim().isNotEmpty)
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: colors.tertiaryContainer,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(
-                                  _queue.first.dialect,
-                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                        color: colors.onTertiaryContainer,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 18),
-                        Text(
-                          _directionToIndonesian ? 'Arti bahasa Indonesia' : 'Kata Kutai',
-                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                color: colors.secondary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          _directionToIndonesian ? _queue.first.meaning : _queue.first.word,
-                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                color: colors.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
-                        if (!_directionToIndonesian && (_queue.first.pronunciation.trim().isNotEmpty || _queue.first.partOfSpeech.isNotEmpty)) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            [
-                              if (_queue.first.pronunciation.trim().isNotEmpty) '[${_queue.first.pronunciation}]',
-                              if (_queue.first.partOfSpeech.trim().isNotEmpty) _queue.first.partOfSpeech,
-                            ].join(' · '),
-                            style: TextStyle(color: colors.onSurfaceVariant, fontStyle: FontStyle.italic),
+                            ],
                           ),
-                        ],
-                        const SizedBox(height: 20),
-                        if (!_revealed) ...[
+                          const SizedBox(height: 18),
                           Text(
-                            'Ketuk kartu atau tekan tombol di bawah untuk melihat jawaban.',
-                            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
-                          ),
-                        ] else ...[
-                          const Divider(height: 24),
-                          Text(
-                            'Jawaban',
-                            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                  color: colors.tertiary,
+                            _directionToIndonesian
+                                ? 'Arti bahasa Indonesia'
+                                : 'Kata Kutai',
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
+                                  color: colors.secondary,
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 6),
                           Text(
-                            _directionToIndonesian ? _queue.first.word : _queue.first.meaning,
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            _directionToIndonesian
+                                ? _queue.first.meaning
+                                : _queue.first.word,
+                            style: Theme.of(context).textTheme.headlineMedium
+                                ?.copyWith(
+                                  color: colors.primary,
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),
-                          if (_directionToIndonesian &&
-                              _queue.first.pronunciation.trim().isNotEmpty) ...[
-                            const SizedBox(height: 2),
+                          if (!_directionToIndonesian &&
+                              (_queue.first.pronunciation.trim().isNotEmpty ||
+                                  _queue.first.partOfSpeech.isNotEmpty)) ...[
+                            const SizedBox(height: 4),
                             Text(
                               [
-                                '/${_queue.first.pronunciation.trim()}/',
+                                if (_queue.first.pronunciation
+                                    .trim()
+                                    .isNotEmpty)
+                                  '[${_queue.first.pronunciation}]',
                                 if (_queue.first.partOfSpeech.trim().isNotEmpty)
-                                  _queue.first.partOfSpeech.trim(),
+                                  _queue.first.partOfSpeech,
                               ].join(' · '),
                               style: TextStyle(
                                 color: colors.onSurfaceVariant,
@@ -348,52 +366,109 @@ class _StudyScreenState extends State<StudyScreen> {
                               ),
                             ),
                           ],
-                          if (_queue.first.example.trim().isNotEmpty) ...[
-                            const SizedBox(height: 14),
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
-                                borderRadius: BorderRadius.circular(12),
+                          const SizedBox(height: 20),
+                          if (!_revealed) ...[
+                            Text(
+                              'Ketuk kartu atau tekan tombol di bawah untuk melihat jawaban.',
+                              style: TextStyle(
+                                color: colors.onSurfaceVariant,
+                                fontSize: 13,
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _queue.first.example,
-                                    style: const TextStyle(fontWeight: FontWeight.w500),
+                            ),
+                          ] else ...[
+                            const Divider(height: 24),
+                            Text(
+                              'Jawaban',
+                              style: Theme.of(context).textTheme.labelMedium
+                                  ?.copyWith(
+                                    color: colors.tertiary,
+                                    fontWeight: FontWeight.w700,
                                   ),
-                                  if (_queue.first.translation.trim().isNotEmpty) ...[
-                                    const SizedBox(height: 4),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _directionToIndonesian
+                                  ? _queue.first.word
+                                  : _queue.first.meaning,
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            if (_directionToIndonesian &&
+                                _queue.first.pronunciation
+                                    .trim()
+                                    .isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                [
+                                  '/${_queue.first.pronunciation.trim()}/',
+                                  if (_queue.first.partOfSpeech
+                                      .trim()
+                                      .isNotEmpty)
+                                    _queue.first.partOfSpeech.trim(),
+                                ].join(' · '),
+                                style: TextStyle(
+                                  color: colors.onSurfaceVariant,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
+                            ],
+                            if (_queue.first.example.trim().isNotEmpty) ...[
+                              const SizedBox(height: 14),
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: colors.surfaceContainerHighest
+                                      .withValues(alpha: 0.5),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
                                     Text(
-                                      _queue.first.translation,
-                                      style: TextStyle(color: colors.onSurfaceVariant),
+                                      _queue.first.example,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
+                                    if (_queue.first.translation
+                                        .trim()
+                                        .isNotEmpty) ...[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        _queue.first.translation,
+                                        style: TextStyle(
+                                          color: colors.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
                                   ],
-                                ],
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 12),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: TextButton.icon(
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => DetailScreen(
+                                        state: widget.state,
+                                        entry: _queue.first,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.open_in_new_rounded,
+                                  size: 16,
+                                ),
+                                label: const Text('Lihat detail lengkap'),
                               ),
                             ),
                           ],
-                          const SizedBox(height: 12),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: TextButton.icon(
-                              onPressed: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => DetailScreen(
-                                      state: widget.state,
-                                      entry: _queue.first,
-                                    ),
-                                  ),
-                                );
-                              },
-                              icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                              label: const Text('Lihat detail lengkap'),
-                            ),
-                          ),
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -409,7 +484,8 @@ class _StudyScreenState extends State<StudyScreen> {
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final screenWidth = MediaQuery.sizeOf(context).width;
-                    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                    final textScale =
+                        MediaQuery.textScalerOf(context).scale(14) / 14;
                     final isVertical = screenWidth < 420 || textScale >= 1.5;
 
                     final btn1 = OutlinedButton.icon(
@@ -426,11 +502,7 @@ class _StudyScreenState extends State<StudyScreen> {
                     if (isVertical) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          btn1,
-                          const SizedBox(height: 12),
-                          btn2,
-                        ],
+                        children: [btn1, const SizedBox(height: 12), btn2],
                       );
                     }
                     return Row(

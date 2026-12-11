@@ -37,21 +37,11 @@ class WordSuggestion {
   }
 
   Map<String, dynamic> toJson() => {
-        'kata': word,
-        'arti': meaning,
-        'dialek': dialect,
-        if (createdAt != null) 'waktu': createdAt!.toIso8601String(),
-      };
+    'kata': word,
+    'arti': meaning,
+    'dialek': dialect,
+    if (createdAt != null) 'waktu': createdAt!.toIso8601String(),
+  };
 
   String toJsonString() => jsonEncode(toJson());
-
-  String formatForClipboard() {
-    final parts = <String>[
-      if (word.isNotEmpty) word,
-      if (dialect.isNotEmpty) '($dialect)',
-    ];
-    final header = parts.join(' ');
-    if (meaning.isEmpty) return header;
-    return '$header: $meaning';
-  }
 }

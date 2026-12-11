@@ -13,7 +13,7 @@
 ```
 Rilis perdana Kamus Bahasa Kutai!
 
-• Kamus Kutai–Indonesia offline: 1.623 kosakata, tanpa internet
+• Kamus Kutai–Indonesia offline: 4.974 kosakata, tanpa internet
 • Pencarian + filter kategori dan huruf
 • Latihan kartu kosakata (flashcard)
 • Favorit, riwayat, dan tema terang/gelap
@@ -26,7 +26,7 @@ Terima kasih sudah mencoba versi closed testing ini!
 ```
 First release of Kamus Bahasa Kutai!
 
-• Offline Kutai–Indonesian dictionary: 1,623 entries, no internet needed
+• Offline Kutai–Indonesian dictionary: 4,974 entries, no internet needed
 • Search with category and letter filters
 • Vocabulary flashcard practice
 • Favorites, history, and light/dark themes

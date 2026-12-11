@@ -82,8 +82,8 @@ class _KamusBootstrapAppState extends State<KamusBootstrapApp> {
                 Text(
                   'Memuat Kamus Bahasa Kutai...',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 const Text(
@@ -132,9 +132,7 @@ class StartupErrorApp extends StatelessWidget {
                       const SizedBox(height: 12),
                       Text(
                         'Gagal memuat data kamus',
-                        style: Theme.of(innerContext)
-                            .textTheme
-                            .titleLarge
+                        style: Theme.of(innerContext).textTheme.titleLarge
                             ?.copyWith(fontWeight: FontWeight.w700),
                         textAlign: TextAlign.center,
                       ),

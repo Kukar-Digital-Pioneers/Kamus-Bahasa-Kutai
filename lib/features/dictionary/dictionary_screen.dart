@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/widgets/common_widgets.dart';
+import '../../data/models/category_item.dart';
 import '../../data/models/dictionary_entry.dart';
 import '../../state/kamus_state.dart';
 import 'detail_screen.dart';
@@ -41,7 +42,6 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
 
   // Precomputed border radiuses — avoid allocating per build.
   static const _countBadgeRadius = BorderRadius.all(Radius.circular(30));
-  
 
   @override
   void initState() {
@@ -101,8 +101,7 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
           widget.state.categoryById(_categoryId!) == null) {
         _categoryId = null;
       }
-      if (_letter != null &&
-          !widget.state.availableLetters.contains(_letter)) {
+      if (_letter != null && !widget.state.availableLetters.contains(_letter)) {
         _letter = null;
       }
       if (_partOfSpeech != null &&
@@ -236,6 +235,7 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
         return 'Urut: Z-A';
     }
   }
+
   void _openEntry(DictionaryEntry entry) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -320,17 +320,15 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
                         ),
                       ],
                       selected: {_effectiveIndonesianFirst},
-                      onSelectionChanged: (s) =>
-                          _setDirection(s.first),
+                      onSelectionChanged: (s) => _setDirection(s.first),
                     ),
                   ),
                   const SizedBox(height: 14),
                   Text(
                     'Kategori',
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   _CategoryChips(
@@ -341,10 +339,9 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
                   const SizedBox(height: 10),
                   Text(
                     'Huruf awal',
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   _LetterChips(
@@ -368,9 +365,7 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
                       Expanded(
                         child: Text(
                           'Hasil pencarian',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleLarge
+                          style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                       ),
@@ -460,7 +455,7 @@ class _CategoryChips extends StatelessWidget {
     required this.selectedId,
     required this.onSelected,
   });
-  final List<dynamic> categories;
+  final List<CategoryItem> categories;
   final String? selectedId;
   final ValueChanged<String?> onSelected;
 
@@ -482,10 +477,10 @@ class _CategoryChips extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
-                label: Text(cat.name as String),
+                label: Text(cat.name),
                 selected: selectedId == cat.id,
                 onSelected: (_) =>
-                    onSelected(selectedId == cat.id ? null : cat.id as String),
+                    onSelected(selectedId == cat.id ? null : cat.id),
               ),
             ),
         ],
@@ -564,13 +559,18 @@ class _FilterBar extends StatelessWidget {
             tooltip: 'Filter kelas kata',
             onSelected: (v) => onSelectPos(v.isEmpty ? null : v),
             itemBuilder: (context) => [
-              const PopupMenuItem<String>(value: '', child: Text('Semua kelas kata')),
+              const PopupMenuItem<String>(
+                value: '',
+                child: Text('Semua kelas kata'),
+              ),
               for (final pos in availablePos)
                 PopupMenuItem<String>(
                   value: pos,
-                  child: Text(pos.isEmpty
-                      ? pos
-                      : '${pos[0].toUpperCase()}${pos.substring(1)}'),
+                  child: Text(
+                    pos.isEmpty
+                        ? pos
+                        : '${pos[0].toUpperCase()}${pos.substring(1)}',
+                  ),
                 ),
             ],
             child: _FilterMenuButton(
@@ -647,19 +647,18 @@ class _FilterMenuButton extends StatelessWidget {
               Icon(
                 icon,
                 size: 18,
-                color:
-                    active ? colors.onSecondaryContainer : colors.primary,
+                color: active ? colors.onSecondaryContainer : colors.primary,
               ),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
                   label,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: active
-                            ? colors.onSecondaryContainer
-                            : colors.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: active
+                        ? colors.onSecondaryContainer
+                        : colors.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               const SizedBox(width: 4),

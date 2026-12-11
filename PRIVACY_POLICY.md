@@ -5,7 +5,7 @@ Effective date: 11 December 2026
 
 Kamus Bahasa Kutai ("the App", package `id.kdp.kamuskutai`) is published by Kukar Digital Pioneers.
 
-Canonical URL (for Google Play Console): https://ehanbib27.github.io/KK/privacy/
+Canonical URL (for Google Play Console): https://kukar-digital-pioneers.github.io/Kamus-Bahasa-Kutai/privacy/
 
 ## Summary
 
@@ -20,8 +20,6 @@ All of the following is stored **only on your device** (Android app-private stor
 
 | Data | How it is used | Leaves the device? |
 |---|---|---|
-| Display name you type in Profile | Shown in the App header/avatar area | No |
-| Profile photo you pick from your gallery (resized to max 1024×1024, JPEG quality 88%) | Shown as your profile avatar | No |
 | Dictionary files (`.parquet`) you pick yourself | Replaces the built-in word list on your device | No |
 | Favorites, search history, recently viewed words | Powers the Favorites/History screens | No |
 | Word suggestions you submit in the App | Listed in your local "Usulan" management screen | No — not sent anywhere |
@@ -40,9 +38,9 @@ The release build requests **no dangerous permissions**. The only entry is an
 auto-generated signature-level permission (`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`)
 that Android adds for internal broadcast protection; it is not used to access your data.
 
-When you tap "pick photo" or "pick dictionary file", the App opens the system photo/file
+When you tap "pick dictionary file", the App opens the system file
 picker. Android's picker lets you choose a single item; the App reads only the item you
-selected and does not scan your photo library or files. No `READ_MEDIA_*`,
+selected and does not scan your files. No `READ_MEDIA_*`,
 `READ_EXTERNAL_STORAGE`, or camera permission is requested.
 
 ## Children
@@ -52,11 +50,8 @@ accounts, chat, purchases, or advertising, and does not knowingly collect data f
 
 ## Your control
 
-- You can change or clear your display name and profile photo at any time in the Profile screen.
 - You can clear history and favorites in the App.
 - Uninstalling the App permanently deletes all locally stored App data.
-- The JSON archive backup feature copies your on-device data to the clipboard only when
-  **you** tap it; the App does not send it anywhere.
 
 ## Changes to this policy
 

@@ -1,5 +1,5 @@
 name: ui_kamus_aplikasi
-description: Aplikasi Kamus Kutai berbasis Flutter, hasil adaptasi prototipe web multi-halaman.
+description: Aplikasi kamus Kutai–Indonesia berbasis Flutter (Android), konsumen snapshot dataset jadi.
 publish_to: 'none'
 version: 1.0.0+1
 environment:
@@ -8,10 +8,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  image_picker: ^1.1.2
   shared_preferences: ^2.3.2
   parquet: ^0.2.1
-  file_picker: ^13.4.0
+  file_picker: ^13.6.1
 
 dev_dependencies:
   flutter_test:

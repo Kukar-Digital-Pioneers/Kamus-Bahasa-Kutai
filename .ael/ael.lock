@@ -1,0 +1,39 @@
+{
+  "entities": {
+    "invariant.hotswap_atomicity": {
+      "verifier_files": {
+        "test/dictionary_entry_test.dart": {
+          "content_hash": "f2d70b93af984f4b44c4612e756637bd57b3bc03de1ca30c139fc48aa7f825da"
+        }
+      }
+    },
+    "invariant.index_entry_alignment": {
+      "verifier_files": {
+        "test/dictionary_entry_test.dart": {
+          "content_hash": "f2d70b93af984f4b44c4612e756637bd57b3bc03de1ca30c139fc48aa7f825da"
+        }
+      }
+    },
+    "operation.app_state::hotswap_words": {
+      "verifier_files": {
+        "test/dictionary_entry_test.dart": {
+          "content_hash": "f2d70b93af984f4b44c4612e756637bd57b3bc03de1ca30c139fc48aa7f825da"
+        }
+      }
+    },
+    "operation.dictionary_data::parse_categories": {
+      "verifier_files": {
+        "test/dictionary_entry_test.dart": {
+          "content_hash": "f2d70b93af984f4b44c4612e756637bd57b3bc03de1ca30c139fc48aa7f825da"
+        }
+      }
+    },
+    "operation.dictionary_data::parse_words": {
+      "verifier_files": {
+        "test/dictionary_entry_test.dart": {
+          "content_hash": "f2d70b93af984f4b44c4612e756637bd57b3bc03de1ca30c139fc48aa7f825da"
+        }
+      }
+    }
+  }
+}

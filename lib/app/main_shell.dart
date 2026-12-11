@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../core/widgets/common_widgets.dart';
-import '../core/widgets/profile_avatar.dart';
 import '../features/about/about_screen.dart';
 import '../features/category/category_screen.dart';
 import '../features/dictionary/dictionary_screen.dart';
 import '../features/favorites/favorites_screen.dart';
 import '../features/home/home_screen.dart';
-import '../features/profile/profile_screen.dart';
 import '../state/kamus_state.dart';
 
 // Const destinations — no record allocation per build.
@@ -63,8 +61,6 @@ class _MainShellState extends State<MainShell> {
     });
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
@@ -92,8 +88,12 @@ class _MainShellState extends State<MainShell> {
           requestId: _dictionaryRequestId,
         ),
       ),
-      RepaintBoundary(child: CategoryScreen(state: state, onOpenCategory: _openCategory)),
-      RepaintBoundary(child: FavoritesScreen(state: state, onOpenCategory: _openCategory)),
+      RepaintBoundary(
+        child: CategoryScreen(state: state, onOpenCategory: _openCategory),
+      ),
+      RepaintBoundary(
+        child: FavoritesScreen(state: state, onOpenCategory: _openCategory),
+      ),
       RepaintBoundary(child: AboutScreen(state: state)),
     ];
 
@@ -150,17 +150,9 @@ class _MainShellState extends State<MainShell> {
             builder: (context, dark, _) => IconButton(
               tooltip: dark ? 'Tema terang' : 'Tema gelap',
               onPressed: () => state.setDarkMode(!dark),
-              icon: Icon(dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 10),
-            child: IconButton(
-              tooltip: 'Profil',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => ProfileScreen(state: state)),
+              icon: Icon(
+                dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
               ),
-              icon: ProfileAvatar(state: state, radius: 18),
             ),
           ),
         ],
@@ -171,8 +163,11 @@ class _MainShellState extends State<MainShell> {
                 NavigationRail(
                   selectedIndex: _selectedIndex,
                   extended: extendRail,
-                  labelType: extendRail ? NavigationRailLabelType.none : NavigationRailLabelType.all,
-                  onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                  labelType: extendRail
+                      ? NavigationRailLabelType.none
+                      : NavigationRailLabelType.all,
+                  onDestinationSelected: (index) =>
+                      setState(() => _selectedIndex = index),
                   destinations: [
                     for (var i = 0; i < _destLabels.length; i++)
                       NavigationRailDestination(
@@ -191,7 +186,8 @@ class _MainShellState extends State<MainShell> {
           ? null
           : NavigationBar(
               selectedIndex: _selectedIndex,
-              onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+              onDestinationSelected: (index) =>
+                  setState(() => _selectedIndex = index),
               destinations: [
                 for (var i = 0; i < _destLabels.length; i++)
                   NavigationDestination(

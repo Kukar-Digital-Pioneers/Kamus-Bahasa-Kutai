@@ -8,11 +8,7 @@ import '../dictionary/widgets/word_card.dart';
 import '../study/study_screen.dart';
 
 class FavoritesScreen extends StatefulWidget {
-  const FavoritesScreen({
-    super.key,
-    required this.state,
-    this.onOpenCategory,
-  });
+  const FavoritesScreen({super.key, required this.state, this.onOpenCategory});
 
   final KamusState state;
   final ValueChanged<String>? onOpenCategory;
@@ -59,32 +55,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     );
   }
 
-  Future<void> _clearHistoryWithUndo() async {
-    final confirmed = await confirmDestructiveAction(
-      context,
-      title: 'Hapus riwayat penjelajahan?',
-      message: 'Semua catatan riwayat kata yang pernah dibuka akan dihapus.',
-      confirmLabel: 'Hapus',
-    );
-    if (!confirmed || !mounted) return;
-
-    final previous = await widget.state.clearHistory();
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: const Text('Riwayat dihapus'),
-          behavior: SnackBarBehavior.floating,
-          action: SnackBarAction(
-            label: 'Urungkan',
-            onPressed: () => widget.state.restoreHistory(previous),
-          ),
-        ),
-      );
-  }
-
   List<DictionaryEntry> _filtered(List<DictionaryEntry> all) {
     final q = _filterQuery.trim().toLowerCase();
     if (q.isEmpty) return all;
@@ -120,7 +90,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   }
 
   Widget _buildContent(
-      BuildContext context, KamusState state, ColorScheme colors) {
+    BuildContext context,
+    KamusState state,
+    ColorScheme colors,
+  ) {
     final allItems = _view == 'favorit' ? state.favorites : state.history;
     final items = _filtered(allItems);
 
@@ -147,49 +120,59 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                         color: colors.secondaryContainer,
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Icon(Icons.bookmarks_rounded,
-                          color: colors.onSecondaryContainer),
+                      child: Icon(
+                        Icons.bookmarks_rounded,
+                        color: colors.onSecondaryContainer,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Arsip pribadi',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelMedium
-                                  ?.copyWith(
-                                      color: colors.secondary,
-                                      fontWeight: FontWeight.w700)),
-                          Text('Kata tersimpan',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineSmall
-                                  ?.copyWith(
-                                      color: colors.primary,
-                                      fontWeight: FontWeight.w800)),
+                          Text(
+                            'Arsip pribadi',
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
+                                  color: colors.secondary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                          Text(
+                            'Kata tersimpan',
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(
+                                  color: colors.primary,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                          ),
                         ],
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 10),
-                Text('Simpan kosakata yang ingin kamu pelajari kembali.',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant, height: 1.45)),
+                Text(
+                  'Simpan kosakata yang ingin kamu pelajari kembali.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    height: 1.45,
+                  ),
+                ),
                 if (state.entries.isNotEmpty && _view == 'favorit') ...[
                   const SizedBox(height: 14),
                   ValueListenableBuilder<Set<String>>(
                     valueListenable: state.favoriteIdsNotifier,
                     builder: (context, favs, _) => FilledButton.tonalIcon(
                       onPressed: () {
-                        Navigator.of(context).push(MaterialPageRoute<void>(
-                          builder: (_) => StudyScreen(
-                            state: state,
-                            startWithFavorites: favs.isNotEmpty,
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => StudyScreen(
+                              state: state,
+                              startWithFavorites: favs.isNotEmpty,
+                            ),
                           ),
-                        ));
+                        );
                       },
                       icon: const Icon(Icons.style_outlined),
                       label: const Text('Latih kosakata'),
@@ -205,14 +188,20 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               ButtonSegment(
                 value: 'favorit',
                 icon: Icon(Icons.bookmark_rounded),
-                label: Text('Favorit',
-                    maxLines: 1, overflow: TextOverflow.ellipsis),
+                label: Text(
+                  'Favorit',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               ButtonSegment(
                 value: 'riwayat',
                 icon: Icon(Icons.history_rounded),
-                label: Text('Riwayat',
-                    maxLines: 1, overflow: TextOverflow.ellipsis),
+                label: Text(
+                  'Riwayat',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
             selected: {_view},
@@ -240,8 +229,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                         onPressed: () => _filterController.clear(),
                       )
                     : null,
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
             ),
             const SizedBox(height: 14),
@@ -252,19 +242,22 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 child: Text(
                   _view == 'favorit'
                       ? (_filterQuery.isEmpty
-                          ? '${items.length} kata tersimpan'
-                          : '${items.length} kata tersimpan dari ${allItems.length}')
+                            ? '${items.length} kata tersimpan'
+                            : '${items.length} kata tersimpan dari ${allItems.length}')
                       : (_filterQuery.isEmpty
-                          ? '${items.length} kata dibuka'
-                          : '${items.length} kata dibuka dari ${allItems.length}'),
+                            ? '${items.length} kata dibuka'
+                            : '${items.length} kata dibuka dari ${allItems.length}'),
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: colors.secondary, fontWeight: FontWeight.w800),
+                    color: colors.secondary,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               if (_view == 'riwayat' && allItems.isNotEmpty)
                 TextButton(
-                    onPressed: _clearHistoryWithUndo,
-                    child: const Text('Hapus riwayat')),
+                  onPressed: () => clearHistoryWithUndo(context, state),
+                  child: const Text('Hapus riwayat'),
+                ),
             ],
           ),
           const SizedBox(height: 8),
@@ -289,34 +282,43 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   : Icons.history_rounded,
             )
           else if (_view == 'favorit')
-            ...items.map((e) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: WordCard(
-                    entry: e,
-                    state: state,
-                    onOpen: () => _openEntry(e),
-                    showExample: false,
-                    highlightQuery: _filterQuery,
-                  ),
-                ))
+            ...items.map(
+              (e) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: WordCard(
+                  entry: e,
+                  state: state,
+                  onOpen: () => _openEntry(e),
+                  showExample: false,
+                  highlightQuery: _filterQuery,
+                ),
+              ),
+            )
           else
-            ...items.map((entry) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Card(
-                    child: ListTile(
-                      title: Text(entry.word,
-                          style: const TextStyle(fontWeight: FontWeight.w800)),
-                      subtitle: Text(entry.meaning,
-                          maxLines: 2, overflow: TextOverflow.ellipsis),
-                      onTap: () => _openEntry(entry),
-                      trailing: IconButton(
-                        tooltip: 'Hapus ${entry.word} dari riwayat',
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () => state.removeHistoryItem(entry.id),
-                      ),
+            ...items.map(
+              (entry) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Card(
+                  child: ListTile(
+                    title: Text(
+                      entry.word,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    subtitle: Text(
+                      entry.meaning,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onTap: () => _openEntry(entry),
+                    trailing: IconButton(
+                      tooltip: 'Hapus ${entry.word} dari riwayat',
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () => state.removeHistoryItem(entry.id),
                     ),
                   ),
-                )),
+                ),
+              ),
+            ),
         ],
       ),
     );

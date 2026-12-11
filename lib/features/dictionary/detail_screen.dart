@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/widgets/common_widgets.dart';
 import '../../data/models/dictionary_entry.dart';
@@ -41,7 +40,9 @@ class _DetailScreenState extends State<DetailScreen> {
   Future<void> _toggleFavorite() async {
     final added = await widget.state.toggleFavorite(widget.entry.id);
     if (!mounted) return;
-    _message(added ? 'Disimpan ke kata favorit.' : 'Dihapus dari kata favorit.');
+    _message(
+      added ? 'Disimpan ke kata favorit.' : 'Dihapus dari kata favorit.',
+    );
   }
 
   void _openRelated(DictionaryEntry related) {
@@ -76,24 +77,14 @@ class _DetailScreenState extends State<DetailScreen> {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
-          IconButton(
-            tooltip: 'Salin detail kata',
-            onPressed: () async {
-              final formatted = entry.formatForClipboard(
-                categoryName: category.isNotEmpty ? category : null,
-              );
-              await Clipboard.setData(ClipboardData(text: formatted));
-              if (context.mounted) _message('Detail kata disalin.');
-            },
-            icon: const Icon(Icons.copy_all_rounded),
-          ),
-          ListenableBuilder(
-            listenable: state,
-            builder: (context, _) {
-              final isFavorite = state.favoriteIds.contains(entry.id);
+          ValueListenableBuilder<Set<String>>(
+            valueListenable: state.favoriteIdsNotifier,
+            builder: (context, favoriteIds, _) {
+              final isFavorite = favoriteIds.contains(entry.id);
               return IconButton(
-                tooltip:
-                    isFavorite ? 'Hapus dari favorit' : 'Simpan ke favorit',
+                tooltip: isFavorite
+                    ? 'Hapus dari favorit'
+                    : 'Simpan ke favorit',
                 onPressed: _toggleFavorite,
                 icon: Icon(
                   isFavorite
@@ -155,9 +146,7 @@ class _DetailScreenState extends State<DetailScreen> {
                       header: true,
                       child: Text(
                         entry.word,
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineLarge
+                        style: Theme.of(context).textTheme.headlineLarge
                             ?.copyWith(
                               color: colors.primary,
                               fontWeight: FontWeight.w800,
@@ -168,7 +157,8 @@ class _DetailScreenState extends State<DetailScreen> {
                       const SizedBox(height: 4),
                       Text(
                         '/${entry.pronunciation.trim()}/',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
                               color: colors.onSurfaceVariant,
                               fontStyle: FontStyle.italic,
                             ),
@@ -180,7 +170,8 @@ class _DetailScreenState extends State<DetailScreen> {
                       const SizedBox(height: 12),
                       Text(
                         'Kelas kata',
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
                               color: colors.secondary,
                               fontWeight: FontWeight.w700,
                             ),
@@ -188,27 +179,23 @@ class _DetailScreenState extends State<DetailScreen> {
                       const SizedBox(height: 4),
                       Text(
                         entry.partOfSpeech,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
+                        style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ],
                     const SizedBox(height: 16),
                     Text(
                       'Makna',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     const SizedBox(height: 7),
                     Text(
                       entry.meaning,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyLarge
-                          ?.copyWith(height: 1.6),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyLarge?.copyWith(height: 1.6),
                     ),
                   ],
                 ),
@@ -224,9 +211,7 @@ class _DetailScreenState extends State<DetailScreen> {
                       if (hasExample)
                         Text(
                           '“${entry.example}”',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
+                          style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(
                                 fontStyle: FontStyle.italic,
                                 height: 1.55,
@@ -240,9 +225,7 @@ class _DetailScreenState extends State<DetailScreen> {
                       if (hasTranslation) ...[
                         Text(
                           'Terjemahan bahasa Indonesia',
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelMedium
+                          style: Theme.of(context).textTheme.labelMedium
                               ?.copyWith(
                                 color: colors.secondary,
                                 fontWeight: FontWeight.w700,
@@ -251,10 +234,9 @@ class _DetailScreenState extends State<DetailScreen> {
                         const SizedBox(height: 4),
                         Text(
                           entry.translation,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyLarge
-                              ?.copyWith(height: 1.55),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyLarge?.copyWith(height: 1.55),
                         ),
                       ],
                     ],
@@ -269,17 +251,17 @@ class _DetailScreenState extends State<DetailScreen> {
                   child: Text(
                     entry.note,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
-                          height: 1.55,
-                        ),
+                      color: colors.onSurfaceVariant,
+                      height: 1.55,
+                    ),
                   ),
                 ),
               ],
               const SizedBox(height: 18),
-              ListenableBuilder(
-                listenable: state,
-                builder: (context, _) {
-                  final isFavorite = state.favoriteIds.contains(entry.id);
+              ValueListenableBuilder<Set<String>>(
+                valueListenable: state.favoriteIdsNotifier,
+                builder: (context, favoriteIds, _) {
+                  final isFavorite = favoriteIds.contains(entry.id);
                   return FilledButton.icon(
                     onPressed: _toggleFavorite,
                     icon: Icon(
@@ -358,10 +340,9 @@ class _Pill extends StatelessWidget {
       child: Text(
         text,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color:
-                  pale ? colors.onSurfaceVariant : colors.onSecondaryContainer,
-              fontWeight: FontWeight.w700,
-            ),
+          color: pale ? colors.onSurfaceVariant : colors.onSecondaryContainer,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -395,10 +376,9 @@ class _ContentCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],

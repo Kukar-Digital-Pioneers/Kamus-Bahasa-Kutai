@@ -46,10 +46,7 @@ class ParsedCategoriesData {
 }
 
 class ParsedDictionaryData {
-  const ParsedDictionaryData({
-    required this.words,
-    required this.categories,
-  });
+  const ParsedDictionaryData({required this.words, required this.categories});
 
   final ParsedWordsData words;
   final ParsedCategoriesData categories;
@@ -126,7 +123,8 @@ ParsedWordsData parseWordsParquetSync(Uint8List bytes) {
   for (var i = 0; i < entries.length; i++) {
     final entry = entries[i];
     entriesById[entry.id] = entry;
-    categoryCounts[entry.categoryId] = (categoryCounts[entry.categoryId] ?? 0) + 1;
+    categoryCounts[entry.categoryId] =
+        (categoryCounts[entry.categoryId] ?? 0) + 1;
     final letter = entry.word.isEmpty ? '' : entry.word[0].toUpperCase();
     if (letter.isNotEmpty) letterSet.add(letter);
     firstLetters[i] = letter;
@@ -154,17 +152,18 @@ ParsedWordsData parseWordsParquetSync(Uint8List bytes) {
   }
 
   final availableLetters = letterSet.toList()..sort();
-  final availablePartsOfSpeech = posCounts.entries
-      .where((e) => e.value >= 3)
-      .toList()
-    ..sort((a, b) => b.value.compareTo(a.value));
+  final availablePartsOfSpeech =
+      posCounts.entries.where((e) => e.value >= 3).toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
 
   return ParsedWordsData(
     entries: entries,
     entriesById: entriesById,
     categoryCounts: categoryCounts,
     availableLetters: availableLetters,
-    availablePartsOfSpeech: availablePartsOfSpeech.map((e) => e.key).toList(growable: false),
+    availablePartsOfSpeech: availablePartsOfSpeech
+        .map((e) => e.key)
+        .toList(growable: false),
     searchHaystacks: searchHaystacks,
     firstLetters: firstLetters,
     wordsLower: wordsLower,
@@ -231,7 +230,8 @@ class DictionaryRepository {
     Uint8List? customWordsBytes,
     Uint8List? customCategoriesBytes,
   }) async {
-    final wordsBytes = customWordsBytes ?? await _loadAssetBytes(bundledWordsAsset);
+    final wordsBytes =
+        customWordsBytes ?? await _loadAssetBytes(bundledWordsAsset);
     final categoriesBytes =
         customCategoriesBytes ?? await _loadAssetBytes(bundledCategoriesAsset);
     return compute(_parseBundle, (wordsBytes, categoriesBytes));

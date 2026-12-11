@@ -52,6 +52,6 @@
 
 ## GitHub Pages & CI
 
-- Privacy Policy (Play Console URL): https://ehanbib27.github.io/KK/privacy/ — deployed by `.github/workflows/pages.yml` from `docs/` on push to `main`.
+- Privacy Policy (Play Console URL): https://kukar-digital-pioneers.github.io/Kamus-Bahasa-Kutai/privacy/ — deployed by `.github/workflows/pages.yml` from `docs/` on push to `main`.
 - CI: `.github/workflows/flutter.yml` runs `flutter analyze` + `flutter test` on every push/PR; on `main` it also builds the signed AAB (needs the `ANDROID_*` secrets below) and uploads it as a workflow artifact.
 - Required repo secrets (Settings → Secrets and variables → Actions): `ANDROID_KEYSTORE_BASE64` (`base64 -w0 android/upload-keystore.jks`), `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_ALIAS` (= `upload`).

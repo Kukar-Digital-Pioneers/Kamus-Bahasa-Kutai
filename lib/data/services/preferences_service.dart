@@ -9,8 +9,6 @@ class PreferencesService {
   final SharedPreferences _prefs;
 
   static const _keyDarkMode = 'dark_mode';
-  static const _keyDisplayName = 'display_name';
-  static const _keyProfileImageBase64 = 'profile_image_base64';
   static const _keyFavoriteIds = 'favorite_ids';
   static const _keyHistoryIds = 'history_ids';
   static const _keyRecentSearchIds = 'recent_search_ids';
@@ -28,30 +26,28 @@ class PreferencesService {
   bool get isDarkMode => _prefs.getBool(_keyDarkMode) ?? false;
   Future<bool> setDarkMode(bool value) => _prefs.setBool(_keyDarkMode, value);
 
-  String get displayName => _prefs.getString(_keyDisplayName) ?? 'Penutur Kutai';
-  Future<bool> setDisplayName(String value) => _prefs.setString(_keyDisplayName, value);
+  List<String> get favoriteIds =>
+      _prefs.getStringList(_keyFavoriteIds) ?? <String>[];
+  Future<bool> setFavoriteIds(List<String> ids) =>
+      _prefs.setStringList(_keyFavoriteIds, ids);
 
-  String? get profileImageBase64 => _prefs.getString(_keyProfileImageBase64);
-  Future<bool> setProfileImageBase64(String value) =>
-      _prefs.setString(_keyProfileImageBase64, value);
-  Future<bool> removeProfileImageBase64() => _prefs.remove(_keyProfileImageBase64);
+  List<String> get historyIds =>
+      _prefs.getStringList(_keyHistoryIds) ?? <String>[];
+  Future<bool> setHistoryIds(List<String> ids) =>
+      _prefs.setStringList(_keyHistoryIds, ids);
 
-  List<String> get favoriteIds => _prefs.getStringList(_keyFavoriteIds) ?? <String>[];
-  Future<bool> setFavoriteIds(List<String> ids) => _prefs.setStringList(_keyFavoriteIds, ids);
-
-  List<String> get historyIds => _prefs.getStringList(_keyHistoryIds) ?? <String>[];
-  Future<bool> setHistoryIds(List<String> ids) => _prefs.setStringList(_keyHistoryIds, ids);
-
-  List<String> get recentSearchIds => _prefs.getStringList(_keyRecentSearchIds) ?? <String>[];
+  List<String> get recentSearchIds =>
+      _prefs.getStringList(_keyRecentSearchIds) ?? <String>[];
   Future<bool> setRecentSearchIds(List<String> ids) =>
       _prefs.setStringList(_keyRecentSearchIds, ids);
 
-  List<String> get wordSuggestions => _prefs.getStringList(_keyWordSuggestions) ?? <String>[];
+  List<String> get wordSuggestions =>
+      _prefs.getStringList(_keyWordSuggestions) ?? <String>[];
   Future<bool> setWordSuggestions(List<String> items) =>
       _prefs.setStringList(_keyWordSuggestions, items);
 
-  Uint8List? get customWordsParquet {
-    final raw = _prefs.getString(_keyCustomWordsParquet);
+  Uint8List? _decodeParquet(String key) {
+    final raw = _prefs.getString(key);
     if (raw == null || raw.isEmpty) return null;
     try {
       return base64Decode(raw);
@@ -59,40 +55,52 @@ class PreferencesService {
       return null;
     }
   }
+
+  Future<void> _storeParquet(
+    String dataKey,
+    String nameKey,
+    Uint8List bytes, {
+    String? fileName,
+    required String fullMessage,
+  }) async {
+    final saved = await _prefs.setString(dataKey, base64Encode(bytes));
+    if (!saved) {
+      throw StateError(fullMessage);
+    }
+    if (fileName != null && fileName.isNotEmpty) {
+      await _prefs.setString(nameKey, fileName);
+    }
+  }
+
+  Uint8List? get customWordsParquet => _decodeParquet(_keyCustomWordsParquet);
 
   String? get customWordsName => _prefs.getString(_keyCustomWordsName);
 
-  Future<void> setCustomWordsParquet(Uint8List bytes, {String? fileName}) async {
-    final saved = await _prefs.setString(_keyCustomWordsParquet, base64Encode(bytes));
-    if (!saved) {
-      throw StateError('Penyimpanan lokal penuh untuk berkas kosakata.');
-    }
-    if (fileName != null && fileName.isNotEmpty) {
-      await _prefs.setString(_keyCustomWordsName, fileName);
-    }
-  }
+  Future<void> setCustomWordsParquet(Uint8List bytes, {String? fileName}) =>
+      _storeParquet(
+        _keyCustomWordsParquet,
+        _keyCustomWordsName,
+        bytes,
+        fileName: fileName,
+        fullMessage: 'Penyimpanan lokal penuh untuk berkas kosakata.',
+      );
 
-  Uint8List? get customCategoriesParquet {
-    final raw = _prefs.getString(_keyCustomCategoriesParquet);
-    if (raw == null || raw.isEmpty) return null;
-    try {
-      return base64Decode(raw);
-    } catch (_) {
-      return null;
-    }
-  }
+  Uint8List? get customCategoriesParquet =>
+      _decodeParquet(_keyCustomCategoriesParquet);
 
-  String? get customCategoriesName => _prefs.getString(_keyCustomCategoriesName);
+  String? get customCategoriesName =>
+      _prefs.getString(_keyCustomCategoriesName);
 
-  Future<void> setCustomCategoriesParquet(Uint8List bytes, {String? fileName}) async {
-    final saved = await _prefs.setString(_keyCustomCategoriesParquet, base64Encode(bytes));
-    if (!saved) {
-      throw StateError('Penyimpanan lokal penuh untuk berkas kategori.');
-    }
-    if (fileName != null && fileName.isNotEmpty) {
-      await _prefs.setString(_keyCustomCategoriesName, fileName);
-    }
-  }
+  Future<void> setCustomCategoriesParquet(
+    Uint8List bytes, {
+    String? fileName,
+  }) => _storeParquet(
+    _keyCustomCategoriesParquet,
+    _keyCustomCategoriesName,
+    bytes,
+    fileName: fileName,
+    fullMessage: 'Penyimpanan lokal penuh untuk berkas kategori.',
+  );
 
   Future<void> clearCustomData() async {
     await _prefs.remove(_keyCustomWordsParquet);

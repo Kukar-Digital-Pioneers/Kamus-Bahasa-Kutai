@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/widgets/common_widgets.dart';
 import '../../state/kamus_state.dart';
@@ -109,10 +108,7 @@ class _WordSuggestionDialogState extends State<_WordSuggestionDialog> {
           onPressed: () => Navigator.of(context).pop(false),
           child: const Text('Batal'),
         ),
-        FilledButton(
-          onPressed: _submit,
-          child: const Text('Simpan usulan'),
-        ),
+        FilledButton(onPressed: _submit, child: const Text('Simpan usulan')),
       ],
     );
   }
@@ -127,7 +123,10 @@ class SuggestionsScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Usulan kosakata lokal', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text(
+          'Usulan kosakata lokal',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
         actions: [
           ListenableBuilder(
             listenable: state,
@@ -137,31 +136,14 @@ class SuggestionsScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    tooltip: 'Salin semua usulan',
-                    icon: const Icon(Icons.copy_all_rounded),
-                    onPressed: () {
-                      final formatted = state.parsedSuggestions
-                          .map((item) => item.formatForClipboard())
-                          .join('\n');
-                      Clipboard.setData(ClipboardData(text: formatted));
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          const SnackBar(
-                            content: Text('Semua usulan disalin.'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                    },
-                  ),
-                  IconButton(
                     tooltip: 'Hapus semua usulan',
                     icon: const Icon(Icons.delete_sweep_outlined),
                     onPressed: () async {
                       final confirmed = await confirmDestructiveAction(
                         context,
                         title: 'Hapus semua usulan?',
-                        message: 'Seluruh usulan kosakata yang tersimpan secara lokal akan dihapus permanen.',
+                        message:
+                            'Seluruh usulan kosakata yang tersimpan secara lokal akan dihapus permanen.',
                         confirmLabel: 'Hapus semua',
                       );
                       if (confirmed) {
@@ -197,7 +179,8 @@ class SuggestionsScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(24),
                   child: EmptyState(
                     title: 'Belum ada usulan kosakata',
-                    message: 'Simpan kata atau ungkapan Kutai baru untuk ditinjau dan disalin kemudian.',
+                    message:
+                        'Simpan kata atau ungkapan Kutai baru di perangkat ini untuk dikelola kemudian.',
                     icon: Icons.lightbulb_outline_rounded,
                     actionLabel: 'Usulkan kosakata',
                     onAction: () => showWordSuggestionDialog(context, state),
@@ -229,7 +212,10 @@ class SuggestionsScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     item.word,
-                                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(
                                           fontWeight: FontWeight.w800,
                                           color: colors.primary,
                                         ),
@@ -241,10 +227,16 @@ class SuggestionsScreen extends StatelessWidget {
                                     children: [
                                       if (item.dialect.isNotEmpty)
                                         Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 2,
+                                          ),
                                           decoration: BoxDecoration(
-                                            color: colors.primaryContainer.withValues(alpha: 0.5),
-                                            borderRadius: BorderRadius.circular(6),
+                                            color: colors.primaryContainer
+                                                .withValues(alpha: 0.5),
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
                                           ),
                                           child: Text(
                                             item.dialect,
@@ -258,7 +250,10 @@ class SuggestionsScreen extends StatelessWidget {
                                       if (dateStr != null)
                                         Text(
                                           dateStr,
-                                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(
                                                 color: colors.onSurfaceVariant,
                                               ),
                                         ),
@@ -290,7 +285,9 @@ class SuggestionsScreen extends StatelessWidget {
                           const SizedBox(height: 8),
                           Text(
                             item.meaning,
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.45),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium?.copyWith(height: 1.45),
                           ),
                         ],
                       ],

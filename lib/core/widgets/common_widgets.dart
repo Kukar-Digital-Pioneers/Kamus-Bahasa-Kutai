@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../state/kamus_state.dart';
+
 class AppBreakpoints {
   const AppBreakpoints._();
   static const double tablet = 680;
@@ -58,9 +60,9 @@ class PageIntro extends StatelessWidget {
           Text(
             eyebrow,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: colors.secondary,
-                  fontWeight: FontWeight.w700,
-                ),
+              color: colors.secondary,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 6),
           Semantics(
@@ -68,19 +70,19 @@ class PageIntro extends StatelessWidget {
             child: Text(
               title,
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w700,
-                    height: 1.12,
-                  ),
+                color: colors.primary,
+                fontWeight: FontWeight.w700,
+                height: 1.12,
+              ),
             ),
           ),
           const SizedBox(height: 8),
           Text(
             subtitle,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                  height: 1.45,
-                ),
+              color: colors.onSurfaceVariant,
+              height: 1.45,
+            ),
           ),
         ],
       ),
@@ -106,9 +108,9 @@ class SectionHeading extends StatelessWidget {
               header: true,
               child: Text(
                 title,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -149,10 +151,9 @@ class EmptyState extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Text(
@@ -162,10 +163,7 @@ class EmptyState extends StatelessWidget {
           ),
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: 16),
-            OutlinedButton(
-              onPressed: onAction,
-              child: Text(actionLabel!),
-            ),
+            OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
           ],
         ],
       ),
@@ -197,4 +195,33 @@ Future<bool> confirmDestructiveAction(
     ),
   );
   return confirmed ?? false;
+}
+
+Future<void> clearHistoryWithUndo(
+  BuildContext context,
+  KamusState state,
+) async {
+  final confirmed = await confirmDestructiveAction(
+    context,
+    title: 'Hapus riwayat penjelajahan?',
+    message: 'Semua catatan riwayat kata yang pernah dibuka akan dihapus.',
+    confirmLabel: 'Hapus',
+  );
+  if (!confirmed || !context.mounted) return;
+
+  final previous = await state.clearHistory();
+  if (!context.mounted) return;
+
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: const Text('Riwayat dihapus'),
+        behavior: SnackBarBehavior.floating,
+        action: SnackBarAction(
+          label: 'Urungkan',
+          onPressed: () => state.restoreHistory(previous),
+        ),
+      ),
+    );
 }

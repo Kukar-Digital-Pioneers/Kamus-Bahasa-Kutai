@@ -9,48 +9,23 @@ class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key, required this.state});
   final KamusState state;
 
-  Future<void> _clearHistoryWithUndo(BuildContext context) async {
-    final confirmed = await confirmDestructiveAction(
-      context,
-      title: 'Hapus riwayat penjelajahan?',
-      message: 'Semua catatan riwayat kata yang pernah dibuka akan dihapus.',
-      confirmLabel: 'Hapus',
-    );
-    if (!confirmed) return;
-
-    final previous = await state.clearHistory();
-    if (!context.mounted) return;
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-      SnackBar(
-        content: const Text('Riwayat dihapus'),
-        behavior: SnackBarBehavior.floating,
-        action: SnackBarAction(
-          label: 'Urungkan',
-          onPressed: () {
-            state.restoreHistory(previous);
-          },
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return ListenableBuilder(
-      listenable: state,
-      builder: (context, _) {
+    return ValueListenableBuilder<List<String>>(
+      valueListenable: state.historyIdsNotifier,
+      builder: (context, _, _) {
         final items = state.history;
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Riwayat penjelajahan', style: TextStyle(fontWeight: FontWeight.w800)),
+            title: const Text(
+              'Riwayat penjelajahan',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
             actions: [
               if (items.isNotEmpty)
                 TextButton(
-                  onPressed: () => _clearHistoryWithUndo(context),
+                  onPressed: () => clearHistoryWithUndo(context, state),
                   child: const Text('Hapus semua'),
                 ),
               const SizedBox(width: 8),
@@ -76,10 +51,20 @@ class HistoryScreen extends StatelessWidget {
                         child: ListTile(
                           leading: CircleAvatar(
                             backgroundColor: colors.secondaryContainer,
-                            child: Icon(Icons.menu_book_rounded, color: colors.onSecondaryContainer),
+                            child: Icon(
+                              Icons.menu_book_rounded,
+                              color: colors.onSecondaryContainer,
+                            ),
                           ),
-                          title: Text(entry.word, style: const TextStyle(fontWeight: FontWeight.w800)),
-                          subtitle: Text(entry.meaning, maxLines: 2, overflow: TextOverflow.ellipsis),
+                          title: Text(
+                            entry.word,
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          subtitle: Text(
+                            entry.meaning,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                           trailing: IconButton(
                             tooltip: 'Hapus ${entry.word} dari riwayat',
                             icon: const Icon(Icons.close_rounded),
@@ -87,7 +72,8 @@ class HistoryScreen extends StatelessWidget {
                           ),
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
-                              builder: (_) => DetailScreen(state: state, entry: entry),
+                              builder: (_) =>
+                                  DetailScreen(state: state, entry: entry),
                             ),
                           ),
                         ),
