@@ -9,6 +9,7 @@ build/
 .flutter-plugins-dependencies
 android/.gradle/
 android/local.properties
+.venv/
 
 # Signing secrets — never commit (see flutter.dev/to/reference-keystore)
 android/key.properties
