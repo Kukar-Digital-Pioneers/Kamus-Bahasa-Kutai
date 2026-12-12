@@ -79,7 +79,7 @@ ael.Component("shared_ui") {
 ael.Component("content_pipeline") {
     title = "Content pipeline"
     statement = "EXTERNAL workspace (~/Kutai2Indo + Hugging Face ikyyyimut/kamus-kutai): all PDF/JSON dataset processing lives there and publishes finished Parquet snapshots. This repo only takes the finished snapshot into assets/data/."
-    rationale = "KK is dictionary-only: it consumes finished Parquet (bundled assets + user hotswap of a finished .parquet) and hosts no dataset processing. Processing code formerly under tool/** moves to ~/Kutai2Indo; no new processing code lands here."
+    rationale = "KK is dictionary-only: it consumes finished Parquet (bundled assets + user hotswap of a finished .parquet + runtime download of the published snapshot from HF ikyyyimut/kamus-kutai, fetched only on explicit user action) and hosts no dataset processing. Processing code formerly under tool/** moves to ~/Kutai2Indo; no new processing code lands here."
     forbids = [
         ael.Forbid(ref.component("app_state")) { reason = "Offline dataset processing in ~/Kutai2Indo writes dataset files only; it never imports or mutates live app state." }
     ]
@@ -286,6 +286,35 @@ ael.Operation(ref.component("app_state"), "hotswap_words") {
     preserves = [ref.invariant("hotswap_atomicity"), ref.invariant("index_entry_alignment")]
 }
 
+ael.Operation(ref.component("dictionary_data"), "fetch_hf_snapshot") {
+    interface = ref.interface("parquet_dictionary_format")
+    title = "Fetch Hugging Face snapshot"
+    statement = "Downloads the finished words and categories Parquet snapshot from HF ikyyyimut/kamus-kutai, but only on explicit user action; nothing is fetched automatically."
+    effects = ["io"]
+    errors = {
+        NetworkException = "Download failed or timed out; the caller keeps the active dictionary unchanged."
+        FormatException = "Downloaded bytes are not valid snapshot Parquet; the caller keeps the active dictionary unchanged."
+    }
+}
+
+ael.Operation(ref.component("app_state"), "update_from_huggingface") {
+    title = "Update dataset from Hugging Face"
+    statement = "Fetches the published snapshot, parses it before persisting, then swaps the active dictionary atomically using the same hotswap path as a user-picked file."
+    calls = [
+        ref.component("dictionary_data").operation("fetch_hf_snapshot"),
+        ref.component("dictionary_data").operation("parse_words"),
+        ref.component("dictionary_data").operation("parse_categories"),
+        ref.component("preferences").operation("persist_custom_parquet"),
+    ]
+    writes = [ref.component("app_state").state("active_dictionary")]
+    errors = {
+        NetworkException = "Snapshot download failed; active dictionary and persisted bytes unchanged."
+        FormatException = "Replacement bytes are not valid snapshot Parquet; active dictionary and persisted bytes unchanged."
+        StateError = "Concurrent data operation in progress, or local storage full; active dictionary unchanged."
+    }
+    preserves = [ref.invariant("hotswap_atomicity"), ref.invariant("index_entry_alignment")]
+}
+
 ael.Operation(ref.component("app_state"), "reset_bundled") {
     title = "Reset to bundled"
     statement = "Clears persisted custom Parquet and reloads the bundled datasets."
@@ -304,7 +333,7 @@ impl.Bind(ref.invariant("index_entry_alignment")) {
 }
 
 impl.Bind(ref.invariant("hotswap_atomicity")) {
-    verified_by = [impl.file("test/dictionary_entry_test.dart")]
+    verified_by = [impl.file("test/dictionary_entry_test.dart"), impl.file("test/dataset_update_test.dart")]
 }
 
 impl.Bind(ref.component("dictionary_data").operation("parse_words")) {
@@ -337,6 +366,15 @@ impl.Bind(ref.component("app_state").operation("load")) {
 
 impl.Bind(ref.component("app_state").operation("hotswap_words")) {
     code = [impl.file("lib/state/kamus_state.dart")]
+}
+
+impl.Bind(ref.component("dictionary_data").operation("fetch_hf_snapshot")) {
+    code = [impl.file("lib/data/services/dataset_update_service.dart")]
+}
+
+impl.Bind(ref.component("app_state").operation("update_from_huggingface")) {
+    code = [impl.file("lib/state/kamus_state.dart")]
+    verified_by = [impl.file("test/dataset_update_test.dart")]
 }
 
 impl.Bind(ref.component("app_state").operation("reset_bundled")) {

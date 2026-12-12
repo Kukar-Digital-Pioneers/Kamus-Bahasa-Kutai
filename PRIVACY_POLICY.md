@@ -1,7 +1,7 @@
 # Privacy Policy — Kamus Bahasa Kutai
 
-Last updated: 11 December 2026
-Effective date: 11 December 2026
+Last updated: 12 December 2026
+Effective date: 12 December 2026
 
 Kamus Bahasa Kutai ("the App", package `id.kdp.kamuskutai`) is published by Kukar Digital Pioneers.
 
@@ -9,14 +9,18 @@ Canonical URL (for Google Play Console): https://kukar-digital-pioneers.github.i
 
 ## Summary
 
-The App is an offline Kutai–Indonesian dictionary. It has **no accounts, no backend server,
-no analytics, no advertising, no tracking, and no network access** (`INTERNET` permission is
-not requested). Everything you enter in the App stays on your own device.
+The App is a Kutai–Indonesian dictionary that works offline with the data bundled in the
+App. It has **no accounts, no backend server, no analytics, no advertising, and no
+tracking**. The only network activity is an optional, user-triggered download: when you
+tap the dataset update button in Tentang & Pengaturan, the App downloads the latest
+public dataset snapshot (`ikyyyimut/kamus-kutai`) from Hugging Face
+(https://huggingface.co) — nothing is uploaded, and no personal data is sent. Everything
+you enter in the App stays on your own device.
 
 ## Data the App handles — and where it goes
 
 All of the following is stored **only on your device** (Android app-private storage via
-`shared_preferences`) and is never transmitted to us or to any third party:
+`shared_preferences`) and is never transmitted to us:
 
 | Data | How it is used | Leaves the device? |
 |---|---|---|
@@ -24,8 +28,9 @@ All of the following is stored **only on your device** (Android app-private stor
 | Favorites, search history, recently viewed words | Powers the Favorites/History screens | No |
 | Word suggestions you submit in the App | Listed in your local "Usulan" management screen | No — not sent anywhere |
 | Theme (light/dark) and other preferences | Restores your settings | No |
+| Dataset update from Hugging Face (`ikyyyimut/kamus-kutai`) | When you tap the update button, the App downloads public dataset files (GET requests only) and stores them on your device as your dictionary | No personal data sent — we receive nothing; Hugging Face may log connection data (such as your IP address and user agent) per its own privacy policy |
 
-Because the data never leaves your device:
+Because nothing you enter in the App leaves your device:
 
 - We do **not** collect, sell, share, or disclose any personal data.
 - There is **no advertising ID**, no analytics SDK, and no third-party SDK that collects data.
@@ -34,7 +39,9 @@ Because the data never leaves your device:
 
 ## Permissions
 
-The release build requests **no dangerous permissions**. The only entry is an
+The release build requests **no dangerous permissions**. It requests the normal
+`INTERNET` permission, used only for the optional dataset download described above —
+network access happens only when you tap the update button. The other entry is an
 auto-generated signature-level permission (`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`)
 that Android adds for internal broadcast protection; it is not used to access your data.
 
@@ -51,11 +58,16 @@ accounts, chat, purchases, or advertising, and does not knowingly collect data f
 ## Your control
 
 - You can clear history and favorites in the App.
+- Updating the dataset is entirely manual: tap the update button in Tentang &
+  Pengaturan. Nothing is downloaded automatically, and the bundled dataset works fully
+  offline if you never tap it.
 - Uninstalling the App permanently deletes all locally stored App data.
 
 ## Changes to this policy
 
-If the App ever gains network features, accounts, or analytics, this policy will be
+This revision (12 December 2026) **was made before** the release that adds the optional
+Hugging Face dataset download, so the description above matches the App as shipped. If
+the App ever gains accounts, analytics, or other network features, this policy will be
 updated and its date revised **before** such a version is released, and the Play Data
 Safety form will be updated to match.
 

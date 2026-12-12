@@ -4,7 +4,7 @@
 [![Privacy Policy](https://img.shields.io/badge/Privacy%20Policy-kukar--digital--pioneers.github.io-teal)](https://kukar-digital-pioneers.github.io/Kamus-Bahasa-Kutai/privacy/)
 [![Dataset](https://img.shields.io/badge/Dataset-Hugging%20Face-yellow)](https://huggingface.co/datasets/ikyyyimut/kamus-kutai)
 
-Aplikasi kamus **Kutai–Indonesia berbasis Flutter untuk Android**: cari kata, telusuri arti dan contoh pakai, simpan favorit, dan latih kosakata — sepenuhnya offline di perangkat.
+Aplikasi kamus **Kutai–Indonesia berbasis Flutter untuk Android**: cari kata, telusuri arti dan contoh pakai, simpan favorit, dan latih kosakata — offline di perangkat, dengan satu pengecualian opsional: tombol perbarui dataset yang di-tap pengguna secara eksplisit untuk mengunduh snapshot terbaru dari Hugging Face.
 
 > **Akar proyek:** versi Flutter dari prototipe web [ciel-15/ui-kamus-aplikasi](https://github.com/ciel-15/ui-kamus-aplikasi), dibangun ulang dengan widget Flutter. Data kosakata berjalan di atas Apache Parquet tanpa database server.
 >
@@ -19,8 +19,8 @@ Aplikasi kamus **Kutai–Indonesia berbasis Flutter untuk Android**: cari kata, 
 - **Detail kata** — pelafalan, kelas kata, makna, contoh + terjemahan, catatan leksikon, favorit, dan “Kata serumpun” se-kategori.
 - **Kategori** — 8 rumpun tema dengan pencarian dan urut nama/terbanyak.
 - **Favorit & Riwayat** — arsip pribadi dengan penyaringan lokal, hapus riwayat dengan undo, dan tombol “Latih kosakata” (flashcard Kutai↔Indonesia dari favorit/kategori/semua).
-- **Tentang & Pengaturan** — cerita proyek, usulan kosakata lokal (tambah/kelola/hapus, tersimpan di perangkat), tema terang/gelap, metrik arsip, dan penggantian dataset Parquet.
-- **Offline penuh** — tidak ada akun, backend, analytics, atau izin `INTERNET`. Semua data pengguna tetap di perangkat.
+- **Tentang & Pengaturan** — cerita proyek, usulan kosakata lokal (tambah/kelola/hapus, tersimpan di perangkat), tema terang/gelap, metrik arsip, penggantian dataset Parquet, dan tombol perbarui dataset dari Hugging Face (manual, hanya saat di-tap).
+- **Offline secara default** — tidak ada akun, backend, atau analytics. Snapshot ter-bundle adalah bawaan dan bekerja penuh offline; satu-satunya jaringan adalah unduhan dataset opsional dari Hugging Face saat pengguna men-tap tombol perbarui (tanpa data pengguna yang dikirim). Semua data pengguna tetap di perangkat.
 
 ## Arsitektur
 
@@ -48,7 +48,7 @@ Prinsipnya sederhana dan disengaja:
 - **Satu state terpusat** (`KamusState`) dipegang shell dan dioper eksplisit ke setiap screen lewat constructor — tanpa `Provider`/`InheritedWidget`. Aliran data satu arah: repository → state → UI.
 - **Dataset adalah snapshot file**, bukan query server. `DictionaryRepository` mem-parse Parquet di isolate (`compute`) secara toleran (kolom wajib divalidasi, kolom opsional default kosong), membangun indeks pencarian (haystack lowercase per entri, hitungan kategori/kelas kata, huruf awal), lalu `KamusState` menerapkannya secara atomik. Kegagalan parse pada hotswap tidak mengubah data aktif maupun bytes tersimpan.
 - **Persistensi lokal saja** lewat `shared_preferences`: tema, favorit, riwayat, pencarian terakhir, usulan, dan bytes Parquet kustom (Base64). Tidak ada sinkronisasi antar-perangkat.
-- **Tanpa layer jaringan.** Tidak ada dependensi `http`/`dio`; app sengaja tidak bisa dipakai untuk hal lain selain membaca kamus.
+- **Lapisan jaringan terbatas satu tujuan.** Satu-satunya dependensi jaringan adalah `http`, dipakai eksklusif untuk mengunduh snapshot dataset publik dari Hugging Face saat pengguna men-tap tombol perbarui — tanpa akun, tanpa upload, tanpa data pengguna di URL/body. Selain itu tidak ada backend, analytics, atau SDK jaringan lain.
 
 Detail batas komponen, `uses`/`forbids`, invariant ter-test, dan alasannya dinyatakan mesin-cekin di [.ael/system.k](.ael/system.k) — jalankan `ael map` dan `ael contract <file>` sebelum mengedit file berisiko.
 
@@ -72,6 +72,10 @@ flutter test                          # pastikan snapshot lolos test sebelum com
 ```
 
 Script `sync_hf.sh` di sisi `Kutai2Indo` menerbitkan hasil olahan ke Hugging Face. File di `assets/data/` adalah snapshot statis pada saat build — perubahan di Hugging Face tidak otomatis masuk ke app. Di dalam app, pengguna juga bisa mengganti dataset secara manual lewat **Tentang & Pengaturan → Data kamus (Parquet)** (berkas `.parquet` jadi, sekali pilih, tersimpan lokal).
+
+### Memperbarui dataset dari dalam app (runtime)
+
+App dapat mengambil snapshot terbaru langsung dari Hugging Face [`ikyyyimut/kamus-kutai`](https://huggingface.co/datasets/ikyyyimut/kamus-kutai) saat runtime: pengguna men-tap tombol perbarui di **Tentang & Pengaturan**, app mengunduh berkas Parquet jadi (GET saja, tanpa data pengguna yang dikirim), memvalidasinya lewat parser yang sama seperti hotswap berkas, baru menerapkannya. Unduhan yang gagal atau berkas yang tidak valid tidak mengubah kamus aktif maupun bytes tersimpan — snapshot ter-bundle tetap menjadi bawaan dan fallback offline.
 
 ## Memulai
 
@@ -126,14 +130,14 @@ ael check --strict --depth         # gate arsitektur AEL (lihat .ael/)
 
 Repository remote ini memakai format objek Git **SHA-256**; kedua workflow menyertakan `GIT_DEFAULT_HASH: sha256` dan `actions/checkout@v6` agar checkout di runner membaca format tersebut dengan benar.
 
-Kebijakan privasi: <https://kukar-digital-pioneers.github.io/Kamus-Bahasa-Kutai/privacy/> (sumber kebenaran: [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md), ter-deploy dari `docs/privacy/`). Ringkasannya: tidak ada data yang dikumpulkan atau dibagikan; izin berbahaya tidak diminta; `android:allowBackup="false"` mencegah backup otomatis data lokal.
+Kebijakan privasi: <https://kukar-digital-pioneers.github.io/Kamus-Bahasa-Kutai/privacy/> (sumber kebenaran: [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md), ter-deploy dari `docs/privacy/`). Ringkasannya: tidak ada data yang dikumpulkan atau dibagikan; satu-satunya izin jaringan adalah `INTERNET` normal untuk unduhan dataset opsional dari Hugging Face saat pengguna men-tap tombol perbarui (tanpa data pengguna yang dikirim); izin berbahaya tidak diminta; `android:allowBackup="false"` mencegah backup otomatis data lokal.
 
 ## Penyimpanan lokal dan batasan
 
-- Tidak ada backend/server. Preferensi dan data pengguna memakai `shared_preferences` (termasuk bytes Parquet kustom sebagai Base64) — perbesar ukuran hati-hati: penyimpanan penuh gagal dengan error eksplisit, bukan overwrite diam-diam.
+- Tidak ada backend/server. Preferensi dan data pengguna memakai `shared_preferences` (termasuk bytes Parquet kustom/snapshot hasil unduhan sebagai Base64) — perbesar ukuran hati-hati: penyimpanan penuh gagal dengan error eksplisit, bukan overwrite diam-diam.
 - Data tidak tersinkron antar-perangkat. Usulan kosakata disimpan lokal dan belum dikirim ke pengelola.
-- Hotswap dataset hanya menerima berkas `.parquet` jadi yang lolos validasi kolom wajib; berkas tidak valid ditolak tanpa mengubah kamus aktif.
-- Aplikasi tidak mengoleksi analytics; tidak ada SDK pihak ketiga selain `shared_preferences`, `parquet`, dan `file_picker`.
+- Hotswap dataset (berkas lokal maupun unduhan dari Hugging Face) hanya menerima berkas `.parquet` jadi yang lolos validasi kolom wajib; berkas tidak valid ditolak tanpa mengubah kamus aktif.
+- Aplikasi tidak mengoleksi analytics; SDK pihak ketiga adalah `shared_preferences`, `parquet`, `file_picker`, dan `http` (khusus unduh snapshot dataset).
 
 ## Dependensi utama
 
@@ -143,6 +147,7 @@ Kebijakan privasi: <https://kukar-digital-pioneers.github.io/Kamus-Bahasa-Kutai/
 | `parquet` | membaca snapshot kamus/kategori |
 | `shared_preferences` | persistensi lokal (termasuk bytes Parquet kustom) |
 | `file_picker` | memilih berkas `.parquet` jadi untuk hotswap dataset |
+| `http` (`^1.2.0`) | mengunduh snapshot dataset terbaru dari Hugging Face saat pengguna men-tap tombol perbarui |
 
 ## Lisensi dan atribusi
 

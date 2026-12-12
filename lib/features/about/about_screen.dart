@@ -64,6 +64,39 @@ class _AboutScreenState extends State<AboutScreen> {
     }
   }
 
+  Future<void> _updateFromHuggingFace() async {
+    final state = widget.state;
+    if (_swappingData || state.isUpdatingData) return;
+
+    setState(() => _swappingData = true);
+    try {
+      await state.updateFromHuggingFace();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Dataset diperbarui dari Hugging Face '
+              '(${state.entries.length} kata, ${state.categories.length} kategori).',
+            ),
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Gagal memperbarui dataset: $error '
+              'Kamus aktif tidak berubah.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _swappingData = false);
+    }
+  }
+
   Future<void> _resetData() async {
     final state = widget.state;
     final confirmed = await confirmDestructiveAction(
@@ -325,6 +358,75 @@ class _AboutScreenState extends State<AboutScreen> {
                     trailing: Switch(
                       value: state.isDarkMode,
                       onChanged: state.setDarkMode,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const SectionHeading('Perbarui dataset (Hugging Face)'),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.cloud_download_outlined,
+                              color: colors.primary,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Unduh dari Hugging Face',
+                                style: Theme.of(context).textTheme.titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            if (_swappingData || state.isUpdatingData)
+                              const Padding(
+                                padding: EdgeInsets.only(left: 8),
+                                child: SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Unduh snapshot kosakata terbaru dari Hugging Face '
+                          '(ikyyyimut/kamus-kutai). Unduhan hanya terjadi saat '
+                          'Anda menekan tombol di bawah — aplikasi tidak pernah '
+                          'mengambil data otomatis saat dibuka. Bila unduhan '
+                          'atau validasi gagal, kamus aktif tidak berubah.',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: colors.onSurfaceVariant,
+                                height: 1.45,
+                              ),
+                        ),
+                        const SizedBox(height: 12),
+                        FilledButton.icon(
+                          onPressed: (_swappingData || state.isUpdatingData)
+                              ? null
+                              : _updateFromHuggingFace,
+                          icon: (_swappingData || state.isUpdatingData)
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(Icons.cloud_download_rounded),
+                          label: const Text('Periksa & perbarui dari HF'),
+                        ),
+                      ],
                     ),
                   ),
                 ),

@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../data/models/category_item.dart';
 import '../data/models/dictionary_entry.dart';
 import '../data/models/word_suggestion.dart';
+import '../data/services/dataset_update_service.dart';
 import '../data/services/dictionary_repository.dart';
 import '../data/services/preferences_service.dart';
 
@@ -261,6 +262,49 @@ class KamusState extends ChangeNotifier {
       _applyCategories(parsed);
       hasCustomCategories = true;
       customCategoriesName = fileName ?? 'kategori_kustom.parquet';
+    });
+  }
+
+  // Memperbarui dataset dari Hugging Face (manual/opt-in, dipanggil tombol).
+  // Urutan sama seperti hotswap: unduh -> parse KEDUA berkas -> persist ->
+  // apply. Bila unduhan, ukuran, atau parse salah satu berkas gagal, data
+  // aktif dan byte kustom yang tersimpan TIDAK berubah.
+  Future<void> updateFromHuggingFace({
+    DatasetUpdateService? service,
+    void Function(int received, int total)? onProgress,
+  }) async {
+    await _runDataOperation(() async {
+      final downloader = service ?? DatasetUpdateService();
+      final downloaded = await downloader.downloadLatest(
+        onProgress: onProgress,
+      );
+      final parsedWords = await _repository.parseWords(downloaded.words);
+      final parsedCategories = await _repository.parseCategories(
+        downloaded.categories,
+      );
+
+      final now = DateTime.now();
+      final stamp =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-'
+          '${now.day.toString().padLeft(2, '0')}';
+      final wordsName = 'HF kosakata $stamp.parquet';
+      final categoriesName = 'HF kategori $stamp.parquet';
+
+      await _prefs?.setCustomWordsParquet(
+        downloaded.words,
+        fileName: wordsName,
+      );
+      await _prefs?.setCustomCategoriesParquet(
+        downloaded.categories,
+        fileName: categoriesName,
+      );
+
+      _applyWords(parsedWords);
+      _applyCategories(parsedCategories);
+      hasCustomWords = true;
+      hasCustomCategories = true;
+      customWordsName = wordsName;
+      customCategoriesName = categoriesName;
     });
   }
 

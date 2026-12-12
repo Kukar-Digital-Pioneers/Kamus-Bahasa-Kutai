@@ -2,36 +2,46 @@
   "entities": {
     "invariant.hotswap_atomicity": {
       "verifier_files": {
+        "test/dataset_update_test.dart": {
+          "content_hash": "2415193befeaaf48e92525fcd827eb7cf020ff0c0ad770cd62d62764939620aa"
+        },
         "test/dictionary_entry_test.dart": {
-          "content_hash": "f2d70b93af984f4b44c4612e756637bd57b3bc03de1ca30c139fc48aa7f825da"
+          "content_hash": "11d1a8381ada2d439326ba94c9ee017703f12354261c167e010a34b67930ccd0"
         }
       }
     },
     "invariant.index_entry_alignment": {
       "verifier_files": {
         "test/dictionary_entry_test.dart": {
-          "content_hash": "f2d70b93af984f4b44c4612e756637bd57b3bc03de1ca30c139fc48aa7f825da"
+          "content_hash": "11d1a8381ada2d439326ba94c9ee017703f12354261c167e010a34b67930ccd0"
         }
       }
     },
     "operation.app_state::hotswap_words": {
       "verifier_files": {
         "test/dictionary_entry_test.dart": {
-          "content_hash": "f2d70b93af984f4b44c4612e756637bd57b3bc03de1ca30c139fc48aa7f825da"
+          "content_hash": "11d1a8381ada2d439326ba94c9ee017703f12354261c167e010a34b67930ccd0"
+        }
+      }
+    },
+    "operation.app_state::update_from_huggingface": {
+      "verifier_files": {
+        "test/dataset_update_test.dart": {
+          "content_hash": "2415193befeaaf48e92525fcd827eb7cf020ff0c0ad770cd62d62764939620aa"
         }
       }
     },
     "operation.dictionary_data::parse_categories": {
       "verifier_files": {
         "test/dictionary_entry_test.dart": {
-          "content_hash": "f2d70b93af984f4b44c4612e756637bd57b3bc03de1ca30c139fc48aa7f825da"
+          "content_hash": "11d1a8381ada2d439326ba94c9ee017703f12354261c167e010a34b67930ccd0"
         }
       }
     },
     "operation.dictionary_data::parse_words": {
       "verifier_files": {
         "test/dictionary_entry_test.dart": {
-          "content_hash": "f2d70b93af984f4b44c4612e756637bd57b3bc03de1ca30c139fc48aa7f825da"
+          "content_hash": "11d1a8381ada2d439326ba94c9ee017703f12354261c167e010a34b67930ccd0"
         }
       }
     }
